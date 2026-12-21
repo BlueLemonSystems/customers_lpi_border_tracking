@@ -25,7 +25,7 @@ const COLUMNS: { field: keyof PortalEmbarque; label: string }[] = [
 ];
 
 /**
- * Shipment Pendings (status pending) y Shipment Historical (status completed, con rango de fechas),
+ * Shipments (status pending) y Shipment Historical (status completed, con rango de fechas),
  * como en el portal anterior pero con los embarques del sistema nuevo. Solo lectura.
  */
 @Component({

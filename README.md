@@ -22,7 +22,7 @@ La URL de la API está en `src/environments/`.
 ## Pantallas (mismo menú que el portal anterior)
 - **Login**: `POST /AuthClientes/login` con `email` (usuario del contacto) y `password`. Sesión de 8 horas.
 - **Home**: dashboard de sus embarques (tarjetas, gráficas y últimos embarques) con filtros por fechas y número de embarque.
-- **Shipment Pendings**: embarques pendientes (les falta algún campo por capturar), con búsqueda y paginación.
+- **Shipments**: embarques pendientes (les falta algún campo por capturar), con búsqueda y paginación.
 - **Shipment Historical**: embarques completados, con búsqueda, rango de fechas y paginación.
 - **Documents**: en cada embarque, modal de solo lectura con sus documentos; el nombre abre el archivo.
 

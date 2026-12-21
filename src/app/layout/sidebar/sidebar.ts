@@ -23,7 +23,7 @@ const ICONS: Record<string, string> = {
 
 /**
  * Twin sidebar del template Admina, armado con el menú que manda la API en el token owlpl
- * (Home, Shipment Pendings y Shipment Historical, como asignarMenuClientes() del proyecto anterior).
+ * (Home, Shipments y Shipment Historical, como asignarMenuClientes() del proyecto anterior).
  */
 @Component({
   selector: 'app-sidebar',

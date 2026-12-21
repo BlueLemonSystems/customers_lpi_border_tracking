@@ -13,7 +13,7 @@ export const routes: Routes = [
   },
   { path: 'sign-in', redirectTo: 'login' },
 
-  // Mismo menú que el portal anterior: Home, Shipment Pendings y Shipment Historical.
+  // Mismo menú que el portal anterior (Shipment Pendings ahora se llama Shipments): Home, Shipments y Shipment Historical.
   {
     path: '',
     component: AppLayout,
@@ -27,8 +27,8 @@ export const routes: Routes = [
       },
       {
         path: 'shipment_pendings',
-        title: `LPI ${PORTAL.name} | Shipment Pendings`,
-        data: { title: 'Shipment Pendings', breadcrumbs: [{ title: 'Shipment Pendings' }], status: 'pending' },
+        title: `LPI ${PORTAL.name} | Shipments`,
+        data: { title: 'Shipments', breadcrumbs: [{ title: 'Shipments' }], status: 'pending' },
         loadComponent: () => import('./features/embarques/embarques-list/embarques-list').then((m) => m.EmbarquesList),
       },
       {
