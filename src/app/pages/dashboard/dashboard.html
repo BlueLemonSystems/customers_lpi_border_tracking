@@ -1,0 +1,289 @@
+<!-- Bienvenida -->
+<div class="bg-base radius-20 p-24 d-flex flex-wrap align-items-center gap-24 mb-20">
+  <img src="assets/images/lpi/logo.png" alt="LPI" class="dashboard-logo" />
+  <div class="flex-grow-1">
+    <h2 class="h5 mb-4">Welcome, {{ auth.user()?.name }}</h2>
+    <p class="text-secondary-light mb-0">{{ portal.entityLabel }}: <span class="fw-semibold text-primary-light">{{ auth.user()?.entity }}</span></p>
+  </div>
+  @if (summary() || loading()) {
+    <button type="button" class="btn btn-sm border border-neutral-200 radius-8 d-flex align-items-center gap-8" (click)="load()" [disabled]="loading()">
+      <i class="ph ph-arrows-clockwise" [class.spin]="loading()"></i> Refresh
+    </button>
+  }
+</div>
+
+<!-- Filtros: rango de fechas de alta y número de embarque -->
+<form class="bg-base radius-20 p-24 mb-20" (ngSubmit)="apply()">
+  <div class="d-flex align-items-center justify-content-between gap-12 mb-16 flex-wrap">
+    <h2 class="h6 fw-semibold mb-0 text-lg d-flex align-items-center gap-8">
+      <i class="ph ph-funnel text-primary-600"></i> Filtros
+      @if (activeFilters()) {
+        <span class="badge rounded-pill bg-primary-50 text-primary-600 text-xs fw-medium">{{ activeFilters() }} activos</span>
+      }
+    </h2>
+  </div>
+  <div class="row g-3 align-items-end">
+    <div class="col-xxl-2 col-lg-3 col-sm-6">
+      <label for="filter-from" class="form-label text-sm fw-semibold text-primary-light mb-8">Fecha desde</label>
+      <input id="filter-from" type="date" class="form-control radius-8" [class.is-invalid]="filterErrors()['from']"
+        [ngModel]="filters().from" (ngModelChange)="setFilter('from', $event ?? '')" name="from" [max]="filters().to || null" />
+      @if (filterErrors()['from']; as message) { <div class="invalid-feedback">{{ message }}</div> }
+    </div>
+    <div class="col-xxl-2 col-lg-3 col-sm-6">
+      <label for="filter-to" class="form-label text-sm fw-semibold text-primary-light mb-8">Fecha hasta</label>
+      <input id="filter-to" type="date" class="form-control radius-8" [class.is-invalid]="filterErrors()['to']"
+        [ngModel]="filters().to" (ngModelChange)="setFilter('to', $event ?? '')" name="to" [min]="filters().from || null" />
+      @if (filterErrors()['to']; as message) { <div class="invalid-feedback">{{ message }}</div> }
+    </div>
+    <div class="col-xxl-2 col-lg-3 col-sm-6">
+      <label for="filter-embid" class="form-label text-sm fw-semibold text-primary-light mb-8"># Embarque</label>
+      <input id="filter-embid" type="text" inputmode="numeric" class="form-control radius-8" placeholder="Ej. 125" name="embid"
+        [class.is-invalid]="filterErrors()['embid']" [ngModel]="filters().embid ?? ''" (ngModelChange)="setEmbid($event)" />
+      @if (filterErrors()['embid']; as message) { <div class="invalid-feedback">{{ message }}</div> }
+    </div>
+    <div class="col-xxl col-lg-6 d-flex gap-8 justify-content-xxl-end">
+      <button type="button" class="btn btn-outline-secondary radius-8 px-20" (click)="clear()" [disabled]="loading()">Clear</button>
+      <button type="submit" class="btn btn-primary radius-8 px-20 d-flex align-items-center gap-8" [disabled]="loading()">
+        <i class="ph ph-magnifying-glass"></i> Apply
+      </button>
+    </div>
+  </div>
+</form>
+
+@if (error()) {
+  <div class="bg-base radius-20 p-24 text-center">
+    <p class="text-danger-600 mb-12">The dashboard could not be loaded.</p>
+    <button type="button" class="btn btn-primary btn-sm radius-8" (click)="load()">Try again</button>
+  </div>
+} @else if (!summary()) {
+  <div class="bg-base radius-20 p-40 text-center text-secondary-light">Loading dashboard...</div>
+} @else {
+  <div class="row gy-20-px">
+    <!-- Tarjetas -->
+    @for (card of statCards(); track card.title) {
+      <div class="col-xxl-3 col-sm-6">
+        <div class="bg-base p-24 radius-20 h-100">
+          <div class="d-flex align-items-center justify-content-between gap-8 pb-20 mb-20 border-bottom border-neutral-200">
+            <span class="text-neutral-700 fw-medium">{{ card.title }}</span>
+            <span class="w-44-px h-44-px rounded-circle d-flex align-items-center justify-content-center text-2xl tone-{{ card.tone }}">
+              <i class="ph {{ card.icon }}"></i>
+            </span>
+          </div>
+          <h2 class="text-2xl mb-8">{{ card.value | number }}</h2>
+          <span class="text-secondary-light text-sm fw-medium">{{ card.note }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Embarques por mes -->
+    <div class="col-xxl-8">
+      <div class="bg-base p-24 radius-20 h-100">
+        <div class="d-flex align-items-center gap-12 mb-12">
+          <div class="w-48-px h-48-px bg-success-50 border border-success-200 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="ph ph-chart-bar text-success-600 text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-semibold mb-0 text-lg">Embarques por mes</h2>
+            <span class="text-secondary-light text-sm">{{ periodLabel() }}</span>
+          </div>
+        </div>
+        @if (monthlyChart(); as options) {
+          <app-apex-chart [options]="options" />
+        }
+      </div>
+    </div>
+
+    <!-- Estatus (donut + barra segmentada como Delivery Status) -->
+    <div class="col-xxl-4">
+      <div class="bg-base p-24 radius-20 h-100">
+        <div class="d-flex align-items-center gap-12 mb-20">
+          <div class="w-48-px h-48-px bg-primary-50 border border-primary-200 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="ph ph-cube text-primary-600 text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-semibold mb-0 text-lg">Estatus de embarques</h2>
+            <span class="text-secondary-light text-sm">Completados vs pendientes</span>
+          </div>
+        </div>
+        @if (statusChart(); as options) {
+          <app-apex-chart [options]="options" />
+        }
+        <div class="status-bar d-flex mt-16">
+          @for (item of statusSplit(); track item.label) {
+            <span [style.width.%]="item.pct" [style.background]="item.color"></span>
+          }
+        </div>
+        @for (item of statusSplit(); track item.label; let last = $last) {
+          <div class="d-flex align-items-center justify-content-between py-12" [class.border-bottom]="!last" [class.border-neutral-200]="!last">
+            <div class="d-flex align-items-center gap-8">
+              <span class="w-10-px h-10-px rounded-circle flex-shrink-0" [style.background]="item.color"></span>
+              <span class="text-secondary-light text-sm fw-medium">{{ item.label }}</span>
+            </div>
+            <span class="text-primary-light text-sm fw-bold">{{ item.value }} · {{ item.pct }}%</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Campos sin capturar -->
+    <div class="col-xxl-4 col-lg-6">
+      <div class="bg-base p-24 radius-20 h-100">
+        <div class="d-flex align-items-center gap-12 mb-12">
+          <div class="w-48-px h-48-px bg-danger-50 border border-danger-100 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="ph ph-warning-circle text-danger-600 text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-semibold mb-0 text-lg">Campos por capturar</h2>
+            <span class="text-secondary-light text-sm">Embarques a los que les falta cada campo</span>
+          </div>
+        </div>
+        @if (missingChart(); as options) {
+          <app-apex-chart [options]="options" />
+        }
+      </div>
+    </div>
+
+    <!-- Rojo-Verde -->
+    <div class="col-xxl-4 col-lg-6">
+      <div class="bg-base p-24 radius-20 h-100">
+        <div class="d-flex align-items-center gap-12 mb-12">
+          <div class="w-48-px h-48-px bg-warning-50 border border-warning-100 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="ph ph-traffic-signal text-warning-600 text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-semibold mb-0 text-lg">Rojo-Verde</h2>
+            <span class="text-secondary-light text-sm">Resultado de modulación</span>
+          </div>
+        </div>
+        @if (rojoVerdeChart(); as options) {
+          <app-apex-chart [options]="options" />
+        }
+      </div>
+    </div>
+
+    <!-- Top clientes y carriers -->
+    <div class="col-xxl-4">
+      <div class="bg-base p-24 radius-20 h-100">
+        @for (block of tops(); track block.key; let first = $first) {
+          <div [class.mt-24]="!first">
+            <h2 class="h6 fw-semibold text-lg mb-16 d-flex align-items-center gap-8">
+              <i class="ph {{ block.icon }} text-secondary-light"></i> {{ block.title }}
+            </h2>
+            @for (item of block.items; track item.label) {
+              <div class="mb-12">
+                <div class="d-flex justify-content-between text-sm mb-4">
+                  <span class="text-primary-light fw-medium text-truncate me-8">{{ item.label }}</span>
+                  <span class="text-secondary-light fw-semibold">{{ item.total }}</span>
+                </div>
+                <div class="progress h-6-px bg-neutral-100 rounded-pill">
+                  <div class="progress-bar rounded-pill {{ block.color }}" [style.width.%]="share(item, block.items)"></div>
+                </div>
+              </div>
+            } @empty {
+              <p class="text-secondary-light text-sm mb-0">NO DATA</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Lista de embarques -->
+    <div class="col-12">
+      <div class="bg-base p-24 radius-20">
+        <div class="d-flex align-items-start justify-content-between gap-12 pb-20 mb-20 border-bottom border-neutral-200 flex-wrap">
+          <div class="d-flex align-items-center gap-12">
+            <div class="w-48-px h-48-px bg-primary-50 border border-primary-200 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+              <i class="ph ph-truck-trailer text-primary-600 text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="h6 fw-semibold mb-0 text-lg">Embarques recientes</h2>
+              <span class="text-secondary-light text-sm">
+                {{ counts().all < 50 ? counts().all : 'Últimos 50' }} embarques{{ activeFilters() ? ' con los filtros aplicados' : '' }} y si están completados
+              </span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-12 flex-wrap">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+              <button type="button" class="btn" [class.btn-primary]="filter() === 'all'" [class.btn-outline-primary]="filter() !== 'all'" (click)="filter.set('all')">
+                All ({{ counts().all }})
+              </button>
+              <button type="button" class="btn" [class.btn-success]="filter() === 'completed'" [class.btn-outline-success]="filter() !== 'completed'" (click)="filter.set('completed')">
+                Completados ({{ counts().completed }})
+              </button>
+              <button type="button" class="btn" [class.btn-warning]="filter() === 'pending'" [class.btn-outline-warning]="filter() !== 'pending'" (click)="filter.set('pending')">
+                Pendientes ({{ counts().pending }})
+              </button>
+            </div>
+            <input type="search" class="form-control form-control-sm radius-8 search-input" placeholder="Search..." aria-label="Search embarques"
+              [value]="search()" (input)="search.set($any($event.target).value)" />
+          </div>
+        </div>
+
+        <div class="table-responsive position-relative">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap"># Embarque</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Entry</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Pedimento</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Carrier</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Cliente</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Shipper</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Exportador</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Fecha</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Captura</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Docs</th>
+                <th class="text-secondary-light text-sm fw-semibold py-16 px-20 text-nowrap">Status</th>
+                <th class="py-16 px-20"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.embid) {
+                <tr>
+                  <td class="py-8 px-20 text-sm fw-semibold text-primary-light">#{{ row.embid }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embEntry || '—' }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embPedimento || '—' }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embCarrier || '—' }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embCliente || '—' }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embShipper || '—' }}</td>
+                  <td class="py-8 px-20 text-sm">{{ row.embExportador || '—' }}</td>
+                  <td class="py-8 px-20 text-sm text-secondary-light">{{ row.embDateRegistration | date: 'MM/dd/yyyy' }}</td>
+                  <td class="py-8 px-20">
+                    <div class="d-flex align-items-center gap-8 capture">
+                      <div class="progress h-6-px flex-grow-1 bg-neutral-100 rounded-pill">
+                        <div class="progress-bar rounded-pill" [class.bg-success-600]="row.completed" [class.bg-warning-600]="!row.completed" [style.width.%]="progress(row)"></div>
+                      </div>
+                      <span class="text-xs text-secondary-light">{{ row.filled }}/{{ summary()!.fieldsTotal }}</span>
+                    </div>
+                  </td>
+                  <td class="py-8 px-20 text-sm">{{ row.documents }}</td>
+                  <td class="py-8 px-20">
+                    @if (row.completed) {
+                      <span class="badge px-16 py-6 radius-8 fw-medium text-sm rounded-pill text-success-600 border border-success-200">Completado</span>
+                    } @else {
+                      <span class="badge px-16 py-6 radius-8 fw-medium text-sm rounded-pill text-warning-600 border border-warning-200">Pendiente</span>
+                    }
+                  </td>
+                  <td class="py-8 px-20 text-end">
+                    <button type="button" class="btn p-0 border-0 bg-transparent text-primary-600 text-lg" [title]="'Documents of #' + row.embid"
+                      [attr.aria-label]="'Documents of embarque ' + row.embid" (click)="documentsOf.set(row)">
+                      <i class="ph ph-files"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="12" class="text-center text-secondary-light py-24">NO DATA</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (documentsOf(); as row) {
+  <app-embarque-documents [embid]="row.embid" [subject]="row.embCarrier || '#' + row.embid" (closed)="documentsOf.set(null)" />
+}

@@ -1,0 +1,71 @@
+<button type="button" class="twin-mobile-toggle" aria-label="Open menu" (click)="layout.openMobile()">
+  <i class="ph ph-list"></i>
+</button>
+<div class="twin-backdrop" [class.show]="layout.mobileOpen()" (click)="layout.closeMobile()"></div>
+
+<aside
+  class="twin-sidebar"
+  [class.is-collapsed]="layout.collapsed()"
+  [class.is-open]="layout.mobileOpen()"
+  aria-label="Primary navigation"
+>
+  <!-- Riel de íconos -->
+  <div class="twin-rail">
+    <a routerLink="/starter" class="twin-rail__brand" aria-label="LPI home">
+      <img src="assets/images/lpi/logo-icon.png" alt="LPI" />
+    </a>
+
+    <div class="twin-rail__nav">
+      @for (group of mainGroups(); track group.key) {
+        <button
+          type="button"
+          class="rail-icon"
+          [class.active]="activeGroup() === group.key"
+          [attr.aria-label]="group.title"
+          (click)="selectGroup(group)"
+        >
+          <i [class]="'ph ' + group.icon"></i><span class="rail-tip">{{ group.title }}</span>
+        </button>
+      }
+    </div>
+
+    @if (settingsGroup(); as settings) {
+      <div class="twin-rail__bottom">
+        <button
+          type="button"
+          class="rail-icon"
+          [class.active]="activeGroup() === settings.key"
+          [attr.aria-label]="settings.title"
+          (click)="selectGroup(settings)"
+        >
+          <i [class]="'ph ' + settings.icon"></i><span class="rail-tip">{{ settings.title }}</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Panel con las opciones del grupo -->
+  <div class="twin-panel">
+    <div class="twin-panel__head">
+      <a routerLink="/starter" class="twin-panel__logo" aria-label="LPI">
+        <img src="assets/images/lpi/logo.png" alt="Librado Piña Inc." class="twin-panel__logo-img" />
+      </a>
+    </div>
+
+    <div class="twin-panel__body">
+      @for (group of groups(); track group.key) {
+        <ul class="twin-menu" [class.active]="activeGroup() === group.key">
+          @for (link of group.links; track link.path) {
+            <li routerLinkActive="active">
+              <a [routerLink]="link.path"><i [class]="'ph ' + link.icon"></i><span>{{ link.title }}</span></a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="twin-panel__foot">
+      <span class="twin-version">LPI {{ portalName }} Portal v2.0</span>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,18 @@
+// Logo de LPI centrado y más grande que el del template.
+.auth-logo {
+  max-height: 160px;
+  max-width: 100%;
+  width: auto;
+}
+
+// El ícono de mostrar/ocultar contraseña es un <button>; se quita el estilo del navegador.
+.toggle-password {
+  line-height: 1;
+  font-size: 1.125rem;
+}
+
+// Sin el ícono de validación de Bootstrap para que no se encime con el botón del ojo.
+.password-input {
+  padding-right: 3rem;
+  background-image: none !important;
+}

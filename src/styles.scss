@@ -1,0 +1,50 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* ng-select con el mismo aspecto que .form-control del template Admina (incluye modo oscuro). */
+.ng-select {
+  .ng-select-container {
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--input-form-light);
+    background-color: var(--white);
+    color: var(--text-primary-light);
+  }
+  .ng-select-container .ng-value-container {
+    padding-left: 1.25rem;
+  }
+  .ng-select-container .ng-value-container .ng-placeholder,
+  .ng-select-container .ng-value-container .ng-input {
+    color: var(--text-secondary-light);
+  }
+  &.ng-select-single .ng-select-container .ng-value-container .ng-input {
+    top: 9px;
+    padding-left: 1.25rem;
+    color: var(--text-primary-light);
+  }
+  &.ng-select-focused:not(.ng-select-opened) > .ng-select-container,
+  &.ng-select-opened > .ng-select-container {
+    border-color: var(--primary-600);
+    box-shadow: none;
+  }
+  &.is-invalid .ng-select-container {
+    border-color: var(--danger-600);
+  }
+  .ng-dropdown-panel {
+    border-color: var(--input-form-light);
+    border-radius: 8px;
+    background-color: var(--white);
+    overflow: hidden;
+    .ng-dropdown-panel-items .ng-option {
+      padding: 8px 1.25rem;
+      background-color: var(--white);
+      color: var(--text-primary-light);
+      &.ng-option-marked {
+        background-color: var(--primary-50);
+      }
+      &.ng-option-selected {
+        background-color: var(--primary-100);
+        color: var(--primary-600);
+      }
+    }
+  }
+}

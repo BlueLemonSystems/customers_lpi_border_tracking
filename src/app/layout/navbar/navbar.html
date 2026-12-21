@@ -1,0 +1,57 @@
+<div class="navbar-header">
+  <div class="row align-items-center justify-content-between">
+    <div class="col-auto">
+      <div class="d-flex flex-wrap align-items-center gap-4">
+        <button type="button" class="twin-collapse line-height-1 sidebar-toggle" aria-label="Collapse menu" (click)="layout.toggleCollapsed()">
+          <i class="ph ph-arrow-u-up-left icon" [class.active]="!layout.collapsed()" [class.non-active]="layout.collapsed()"></i>
+          <i class="ph ph-arrow-u-up-right icon" [class.active]="layout.collapsed()" [class.non-active]="!layout.collapsed()"></i>
+        </button>
+        <button type="button" class="sidebar-mobile-toggle" aria-label="Open menu" (click)="layout.openMobile()">
+          <iconify-icon icon="heroicons:bars-3-solid" class="icon"></iconify-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="col-auto">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <!-- El cambio claro/oscuro lo maneja assets/js/app.js del template -->
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Toggle theme"
+          class="w-44-px h-44-px bg-neutral-200 rounded-circle d-flex justify-content-center align-items-center bg-base"
+        ></button>
+
+        <div class="dropdown">
+          <button class="d-flex justify-content-center align-items-center rounded-circle bg-transparent" type="button" data-bs-toggle="dropdown">
+            <span class="d-flex align-items-center gap-12">
+              <img src="assets/images/user.png" alt="" class="w-44-px h-44-px object-fit-cover rounded-circle" />
+              <span class="d-sm-block d-none text-start">
+                <span class="text-lg text-primary-light fw-semibold mb-2 d-block">{{ auth.user()?.name }}</span>
+                <span class="text-secondary-light fw-medium text-sm">{{ roleName() }}</span>
+              </span>
+              <span class="text-neutral-500"><i class="ph-bold ph-caret-down"></i></span>
+            </span>
+          </button>
+          <div class="dropdown-menu to-top dropdown-menu-sm">
+            <div class="py-12 px-16 radius-8 bg-primary-50 mb-16">
+              <h2 class="h6 text-lg text-primary-light fw-semibold mb-2">{{ auth.user()?.name }}</h2>
+              <span class="text-secondary-light fw-medium text-sm">{{ auth.user()?.email }}</span>
+            </div>
+            <ul class="to-top-list">
+              <li>
+                <button
+                  type="button"
+                  class="dropdown-item text-black px-0 py-8 hover-bg-transparent hover-text-danger d-flex align-items-center gap-3"
+                  (click)="auth.logout()"
+                >
+                  <iconify-icon icon="lucide:power" class="icon text-xl"></iconify-icon> Log Out
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

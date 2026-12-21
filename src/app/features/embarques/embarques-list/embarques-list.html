@@ -1,0 +1,109 @@
+<div class="card h-100 p-0 radius-12">
+  <div class="card-header border-bottom bg-base py-16 px-24 d-flex align-items-center flex-wrap gap-3 justify-content-between">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+      <span class="text-md fw-medium text-secondary-light mb-0">Show</span>
+      <select class="form-select form-select-sm w-auto ps-12 py-6 radius-12 h-40-px" aria-label="Rows per page"
+        [value]="perPage()" (change)="setPerPage($any($event.target).value)">
+        @for (option of perPageOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+      <div class="navbar-search">
+        <input type="search" class="bg-base h-40-px w-auto search-input" placeholder="Busqueda.." aria-label="Search embarques"
+          [value]="search()" (input)="onSearch($any($event.target).value)" />
+        <iconify-icon icon="ion:search-outline" class="icon"></iconify-icon>
+      </div>
+      @if (historical) {
+        <div class="d-flex align-items-center gap-8 flex-wrap">
+          <label for="from" class="text-sm fw-semibold text-secondary-light mb-0">From</label>
+          <input id="from" type="date" class="form-control form-control-sm radius-8 h-40-px w-auto" [value]="from()"
+            [max]="to() || null" (change)="from.set($any($event.target).value)" />
+          <label for="to" class="text-sm fw-semibold text-secondary-light mb-0">To</label>
+          <input id="to" type="date" class="form-control form-control-sm radius-8 h-40-px w-auto" [class.is-invalid]="rangeError()"
+            [value]="to()" [min]="from() || null" (change)="to.set($any($event.target).value)" />
+          <button type="button" class="btn btn-primary btn-sm radius-8 px-16 h-40-px" (click)="applyRange()" [disabled]="loading()">Apply</button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm radius-8 px-16 h-40-px d-flex align-items-center gap-8" (click)="clear()">
+      <i class="ph ph-funnel-x"></i> Clear
+    </button>
+  </div>
+
+  <div class="card-body p-24">
+    @if (rangeError()) {
+      <div class="alert alert-danger radius-8 text-sm py-8">{{ rangeError() }}</div>
+    }
+    @if (error()) {
+      <div class="text-center py-24">
+        <p class="text-danger-600 mb-12">The embarques could not be loaded.</p>
+        <button type="button" class="btn btn-primary btn-sm radius-8" (click)="load()">Try again</button>
+      </div>
+    } @else {
+      <div class="table-responsive scroll-sm position-relative" [class.opacity-50]="loading()">
+        <table class="table bordered-table sm-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col"># Embarque</th>
+              @for (column of columns; track column.field) {
+                <th scope="col">{{ column.label }}</th>
+              }
+              <th scope="col">Fecha</th>
+              <th scope="col">Captura</th>
+              <th scope="col" class="text-center">Documents</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.embid) {
+              <tr>
+                <td>
+                  @if (row.completed) {
+                    <span class="badge px-16 py-6 radius-8 fw-medium text-sm rounded-pill text-success-600 border border-success-200">Completado</span>
+                  } @else {
+                    <span class="badge px-16 py-6 radius-8 fw-medium text-sm rounded-pill text-warning-600 border border-warning-200">Pendiente</span>
+                  }
+                </td>
+                <td class="fw-semibold text-primary-light">#{{ row.embid }}</td>
+                @for (column of columns; track column.field) {
+                  <td>{{ value(row, column.field) }}</td>
+                }
+                <td>{{ row.embDateRegistration.replace(' ', 'T') | date: 'MM/dd/yyyy' }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-8 capture">
+                    <div class="progress h-6-px flex-grow-1 bg-neutral-100 rounded-pill">
+                      <div class="progress-bar rounded-pill" [class.bg-success-600]="row.completed" [class.bg-warning-600]="!row.completed" [style.width.%]="progress(row)"></div>
+                    </div>
+                    <span class="text-xs text-secondary-light">{{ row.filled }}/{{ data()?.fieldsTotal }}</span>
+                  </div>
+                </td>
+                <td class="text-center">
+                  <button type="button" class="bg-info-focus text-info-600 bg-hover-info-200 fw-medium w-40-px h-40-px d-inline-flex justify-content-center align-items-center rounded-circle border-0 position-relative"
+                    [title]="'Documents of #' + row.embid" [attr.aria-label]="'Documents of embarque ' + row.embid" (click)="documentsOf.set(row)">
+                    <iconify-icon icon="fa6-regular:window-maximize"></iconify-icon>
+                    @if (row.documents) {
+                      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary-600 text-xs">{{ row.documents }}</span>
+                    }
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="columns.length + 5" class="text-center fw-semibold py-24">
+                  {{ loading() ? 'Cargando...' : 'NO DATA' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (data(); as d) {
+        <app-pager [page]="d.pagina_actual" [totalPages]="d.total_paginas" [total]="d.cuantos" [perPage]="perPage()" (pageChange)="goTo($event)" />
+      }
+    }
+  </div>
+</div>
+
+@if (documentsOf(); as row) {
+  <app-embarque-documents [embid]="row.embid" [subject]="row.embCarrier || '#' + row.embid" (closed)="documentsOf.set(null)" />
+}
