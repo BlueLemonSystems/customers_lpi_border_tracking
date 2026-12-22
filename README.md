@@ -27,5 +27,5 @@ La URL de la API está en `src/environments/`.
 - **Documents**: en cada embarque, modal de solo lectura con sus documentos; el nombre abre el archivo.
 
 ## Mismo código en los cuatro portales
-Customers, Carriers, Shippers y Exportadores comparten el código; solo cambia `src/app/portal.config.ts`
+Customers, Carriers, Shippers y Consignatarios comparten el código; solo cambia `src/app/portal.config.ts`
 (portal, ruta de login, nombres), el nombre del proyecto y el puerto (`angular.json`).

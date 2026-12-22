@@ -15,7 +15,7 @@ const COLUMNS: { field: keyof PortalEmbarque; label: string }[] = [
   { field: 'embNumCaja', label: 'Num Caja' },
   { field: 'embCarrier', label: 'Carrier' },
   { field: 'embPoNum', label: 'PO Num' },
-  { field: 'embExportador', label: 'Exportador' },
+  { field: 'embConsignatario', label: 'Consignatario' },
   { field: 'embCliente', label: 'Cliente' },
   { field: 'embShipper', label: 'Shipper' },
   { field: 'embFactura', label: 'Factura' },

@@ -16,7 +16,7 @@ export interface DashboardEmbarque {
   embCarrier: string | null;
   embCliente: string | null;
   embShipper: string | null;
-  embExportador: string | null;
+  embConsignatario: string | null;
   embDateRegistration: string;
   /** Cuántos de los 13 campos están capturados. */
   filled: number;

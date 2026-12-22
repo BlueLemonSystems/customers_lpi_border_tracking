@@ -12,7 +12,7 @@ export interface PortalEmbarque {
   embNumCaja: string | null;
   embCarrier: string | null;
   embPoNum: string | null;
-  embExportador: string | null;
+  embConsignatario: string | null;
   embCliente: string | null;
   embShipper: string | null;
   embFactura: string | null;

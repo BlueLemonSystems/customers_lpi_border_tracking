@@ -25,17 +25,17 @@ export interface TokenPayload {
   iat: number;
   exp: number;
   data: {
-    /** customers | carriers | shippers | exportadores */
+    /** customers | carriers | shippers | consignatarios */
     portal: string;
     /** Id del contacto que inició sesión. */
     conid: number;
-    /** Id de la entidad (cusid, carid, shiid o expid). */
+    /** Id de la entidad (cusid, carid, shiid o cnsid). */
     entid: number;
     name: string;
     email: string;
     /** Nombre de la entidad (cliente, carrier, …). */
     entity: string;
-    /** Customer, Carrier, Shipper o Exportador. */
+    /** Customer, Carrier, Shipper o Consignatario. */
     type: string;
   };
 }

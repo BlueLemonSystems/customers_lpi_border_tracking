@@ -1,6 +1,6 @@
 /**
  * Portal de este frontend. Es lo único que cambia entre los portales de
- * Customers, Carriers, Shippers y Exportadores (mismo código, distinto login y entidad).
+ * Customers, Carriers, Shippers y Consignatarios (mismo código, distinto login y entidad).
  */
 export const PORTAL = {
   /** Portal en la API (token data.portal). */

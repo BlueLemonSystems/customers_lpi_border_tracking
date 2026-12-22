@@ -94,7 +94,7 @@ export class Dashboard {
       if (this.filter() === 'completed' && !row.completed) return false;
       if (this.filter() === 'pending' && row.completed) return false;
       if (!text) return true;
-      return [row.embid, row.embEntry, row.embPedimento, row.embCarrier, row.embCliente, row.embShipper, row.embExportador]
+      return [row.embid, row.embEntry, row.embPedimento, row.embCarrier, row.embCliente, row.embShipper, row.embConsignatario]
         .some((value) => String(value ?? '').toLowerCase().includes(text));
     });
   });
