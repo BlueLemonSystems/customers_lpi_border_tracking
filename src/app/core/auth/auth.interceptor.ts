@@ -6,7 +6,8 @@ import { AuthService } from './auth.service';
 
 /**
  * Agrega "Authorization: Bearer <token>" a las peticiones a la API
- * y cierra la sesión si la API responde "Bad Credentials" (x003).
+ * y cierra la sesión (va al login) si la API responde "Bad Credentials" (x003),
+ * también cuando el token ya venció con la página abierta.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
@@ -19,7 +20,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (isApi && error.error?.code === 'x003' && auth.isAuthenticated()) {
+      // Con token vencido isAuthenticated() ya es false: basta con que haya token para cerrar la sesión.
+      if (isApi && error.error?.code === 'x003' && token) {
         auth.logout();
       }
       return throwError(() => error);
