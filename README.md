@@ -31,3 +31,7 @@ Customers, Carriers, Shippers y Consignatarios comparten el código; solo cambia
 (portal, ruta de login, nombres), el nombre del proyecto y el puerto (`angular.json`).
 
 La lista de embarques muestra los **Comentarios del Administrador** en la última columna, como solo lectura.
+
+### ¿Olvidaste tu contraseña?
+
+Enlace en el login a `forgot-password` (pide el correo) y `reset-password?token=…` (el enlace del correo, para crear la contraseña nueva). Usa `core/auth/password-reset.service.ts`. El flujo y la seguridad están explicados en `docs/RESTABLECER_CONTRASENA.md` del API.

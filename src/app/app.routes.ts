@@ -12,6 +12,19 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
   },
   { path: 'sign-in', redirectTo: 'login' },
+  // ¿Olvidaste tu contraseña? (públicas; con sesión abierta regresan al inicio)
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    title: `LPI ${PORTAL.name} | Olvidé mi contraseña`,
+    loadComponent: () => import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    canActivate: [guestGuard],
+    title: `LPI ${PORTAL.name} | Nueva contraseña`,
+    loadComponent: () => import('./pages/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
 
   // Mismo menú que el portal anterior (Shipment Pendings ahora se llama Shipments): Home, Shipments y Shipment Historical.
   {
