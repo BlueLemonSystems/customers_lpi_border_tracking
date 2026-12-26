@@ -19,6 +19,8 @@ export interface PortalEmbarque {
   embRojoVerde: string | null;
   embModulacionMex: string | null;
   embModulacionUsa: string | null;
+  /** Comentarios del Administrador: solo lectura (lo captura LPI). */
+  embAdminComments: string | null;
   embDateRegistration: string;
   filled: number;
   documents: number;

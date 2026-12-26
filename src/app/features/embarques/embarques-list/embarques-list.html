@@ -66,7 +66,11 @@
                 </td>
                 <td class="fw-semibold text-primary-light">#{{ row.embid }}</td>
                 @for (column of columns; track column.field) {
-                  <td>{{ value(row, column.field) }}</td>
+                  @if (column.long) {
+                    <td class="long-text" [attr.title]="row[column.field] || null">{{ value(row, column.field) }}</td>
+                  } @else {
+                    <td>{{ value(row, column.field) }}</td>
+                  }
                 }
                 <td>{{ row.embDateRegistration.replace(' ', 'T') | date: 'MM/dd/yyyy' }}</td>
                 <td>

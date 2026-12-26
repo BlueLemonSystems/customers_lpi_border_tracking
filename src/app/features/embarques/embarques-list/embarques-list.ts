@@ -7,8 +7,8 @@ import { Pager } from '../../../shared/pager/pager';
 import { EmbarqueDocuments } from '../embarque-documents/embarque-documents';
 import { EmbarqueFilters, EmbarquesPage, EmbarquesService, PortalEmbarque } from '../embarques.service';
 
-/** Columnas de la tabla (los 13 campos del embarque). */
-const COLUMNS: { field: keyof PortalEmbarque; label: string }[] = [
+/** Columnas de la tabla (los 13 campos del embarque y los Comentarios del Administrador, solo lectura). */
+const COLUMNS: { field: keyof PortalEmbarque; label: string; long?: boolean }[] = [
   { field: 'embEntry', label: 'Entry' },
   { field: 'embPedimento', label: 'Pedimento' },
   { field: 'embBillOfLading', label: 'Bill Of Lading' },
@@ -22,6 +22,7 @@ const COLUMNS: { field: keyof PortalEmbarque; label: string }[] = [
   { field: 'embRojoVerde', label: 'Rojo-Verde' },
   { field: 'embModulacionMex', label: 'Modulacion MEX' },
   { field: 'embModulacionUsa', label: 'Modulacion USA' },
+  { field: 'embAdminComments', label: 'Comentarios del Administrador', long: true },
 ];
 
 /**
@@ -37,6 +38,7 @@ const COLUMNS: { field: keyof PortalEmbarque; label: string }[] = [
     .capture { min-width: 110px; }
     .search-input { width: 220px; }
     td, th { white-space: nowrap; }
+    td.long-text { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
   `,
 })
 export class EmbarquesList {

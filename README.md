@@ -29,3 +29,5 @@ La URL de la API está en `src/environments/`.
 ## Mismo código en los cuatro portales
 Customers, Carriers, Shippers y Consignatarios comparten el código; solo cambia `src/app/portal.config.ts`
 (portal, ruta de login, nombres), el nombre del proyecto y el puerto (`angular.json`).
+
+La lista de embarques muestra los **Comentarios del Administrador** en la última columna, como solo lectura.
